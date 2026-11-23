@@ -143,6 +143,25 @@ def loadfile_accord_txt(data_path, txt_file_name):
 
     return data, label
 
+def load_hitran(q_path, st_path, gas_name, start_wavenum):
+    """
+    加载HITRAN数据。
+    :param q_path: Q文件位置。文件名必须是Q_气体名，如Q_NH3
+    :param st_path: HITRAN文件位置，包含ST, gamma_self等。文件名必须是ST_气体名，如ST_NH3
+    :param gas_name: 气体名称。如NH3
+    :return: Q的列表（第一列为温度/K，第二列为Q），HITRAN文件列表（根据选定的规则排列）
+    """
+    os.chdir(q_path)
+    q = np.loadtxt('Q_'+gas_name+'.txt', dtype=float, encoding='UTF-8')
+    os.chdir(st_path)
+    try:
+        st = np.loadtxt('ST_'+gas_name+'_'+str(start_wavenum)+'.txt', dtype=float, delimiter=',', encoding='UTF-8')
+        hitran_column = np.loadtxt('ST_'+gas_name+'_'+str(start_wavenum)+'.txt', dtype=str, delimiter=',', max_rows=1, encoding='UTF-8')
+    except ValueError:
+        st = np.loadtxt('ST_'+gas_name+'_'+str(start_wavenum)+'.txt', dtype=float, delimiter=',', skiprows=1, encoding='UTF-8')
+        hitran_column = np.loadtxt('ST_'+gas_name+'_'+str(start_wavenum)+'.txt', dtype=str, delimiter=',', max_rows=1, encoding='UTF-8')
+    return q, st, hitran_column
+
 def normalization(data:np.ndarray, minmax:bool=False):
     """
     输入一个数据序列，自动归一化。
