@@ -1,12 +1,14 @@
 import numpy as np
-from typing import Any
-from numpy import dtype, ndarray
-from matplotlib import pyplot as plt
 import math
 import config
 
-def st_unit_conversion(Q: ndarray[tuple[Any, ...], dtype[Any]], T: float,
-                       hitran: ndarray[tuple[Any, ...], dtype[Any]]) -> ndarray[tuple[Any, ...], dtype[Any]]:
+def st_unit_conversion(Q:np.ndarray, hitran:np.ndarray, T: float|int) -> np.ndarray:
+    """
+    :param Q: 气体的配分函数列表
+    :param hitran: 来自HITRAN的数据，**注意列的顺序**
+    :param T: 气体温度/K
+    :return: 单位转换后的S(T)，单位为(cm^-2atm^-1)
+    """
     Q_T0 = Q[config.T_0, 1]
     Q_T = Q[T, 1]
     ST_0 = hitran[:, 1] * 7.33951932e21 / config.T_0
@@ -20,20 +22,21 @@ def st_unit_conversion(Q: ndarray[tuple[Any, ...], dtype[Any]], T: float,
                             1 - math.exp((-1) * config.h * config.c * hitran[i, 0] / (config.k * config.T_0))))
     return ST
 
-def mclean_fit(Q: np.ndarray, hitran: np.ndarray, wavenum: np.ndarray, X:float, T: float, M: float, P: float):
+def mclean_fit(Q: np.ndarray, hitran: np.ndarray, wavenum: np.ndarray,
+               X:float|int, T: float|int, M: float|int, P: float|int):
     """
-    :param Q: 气体的配分函数
-    :param hitran: 来自HITRAN的数据，**注意排列方式**
-    :param wavenum: 波数列
-    :param T: 气体温度
-    :param M: 气体相对分子质量
-    :param P: 气体压强
-    :return: ST-单位转换后的S(T)，单位为cm-2atm-1; vogit_fit-Mclean方法的voigt拟合
+    :param Q: 气体的配分函数列表
+    :param hitran: 来自HITRAN的数据，**注意列的顺序**
+    :param wavenum: 波数列表
+    :param T: 气体温度/K
+    :param M: 气体相对分子质量/(g/mol)
+    :param P: 气体压强/atm
+    :return: vogit_fit
 
-    对于多吸收峰的气体，需要每个峰单独计算，乘以S(T)后再加起来
+    Mclean方法模拟吸收谱，在高浓度（接近100%）时有一定误差。
     """
 
-    ST = st_unit_conversion(Q, T, hitran)
+    ST = st_unit_conversion(Q, hitran, T)
 
     voigt_fit = np.zeros(wavenum.shape[0], dtype=float)
 
@@ -42,12 +45,12 @@ def mclean_fit(Q: np.ndarray, hitran: np.ndarray, wavenum: np.ndarray, X:float, 
         voigt_fit_single = np.zeros(wavenum.shape[0], dtype=float)
 
         # 压力中心波长平移(Pressure shift)
-        delta = hitran[k, 5] * P * (1 - X) * (config.T_0 / T) ** 0.75
+        delta = hitran[k, 5] * P * (1 - X) * (config.T_0 / T) ** 0.75       # 0.75为氨气的压力偏移温度修正幂指数
         hitran[k, 0] = hitran[k, 0] + delta
 
         # 洛伦兹展宽系数
         gamma_air_T = hitran[k, 2] * (config.T_0 / T) ** hitran[k, 4]
-        gamma_self_T = hitran[k, 3] * (config.T_0 / T) ** 0.62
+        gamma_self_T = hitran[k, 3] * (config.T_0 / T) ** 0.62              # 0.62为氨气的自碰撞展宽温度修正幂指数
 
         # 洛伦兹和高斯展宽
         delta_G = 2 * 3.581e-7 * ST[k, 0] * math.sqrt(T / M)
@@ -82,8 +85,11 @@ def mclean_fit(Q: np.ndarray, hitran: np.ndarray, wavenum: np.ndarray, X:float, 
     return voigt_fit
 
 
-def humlicek_fit(Q: np.ndarray, hitran: np.ndarray, wavenum: np.ndarray, T: float, M: float, P: float):
-    ST = st_unit_conversion(Q, T, hitran)
+def humlicek_fit(Q: np.ndarray, hitran: np.ndarray, wavenum: np.ndarray, T: float|int, M: float|int, P: float|int):
+    """
+    不要使用，未完成
+    """
+    ST = st_unit_conversion(Q, hitran, T)
 
     voigt_fit = np.zeros(wavenum.shape[0], dtype=float)
 
