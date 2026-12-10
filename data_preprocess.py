@@ -193,7 +193,7 @@ def denormalization(data:np.ndarray, data_min, data_max):
         data[i] = (data_max - data_min) * data[i] + data_min
     return data
 
-def slice(data:np.ndarray, slice_start:int, slice_end:int):
+def slice(data, slice_start:int, slice_end:int, show:int|bool = False):
     """
     裁切数据的头尾。
 
@@ -205,19 +205,52 @@ def slice(data:np.ndarray, slice_start:int, slice_end:int):
     # 转置数据
     data = data.transpose()
     # 删除吸收列
-    init_len = data.shape[1]
-    data = np.delete(data, range(0, slice_start), 1)
-    data = np.delete(data, range(slice_end-slice_start, init_len-slice_start), 1)
-    plt.plot(np.arange(data.shape[1]), data.transpose())
-    # plt.xlim(slice_start, slice_end)
-    plt.xlabel('Data point')
-    plt.ylabel('Signal')
-    plt.show()
+    if data.ndim != 1:
+        init_len = data.shape[1]
+        data = np.delete(data, range(0, slice_start), 1)
+        data = np.delete(data, range(slice_end-slice_start, init_len-slice_start), 1)
+    else:
+        init_len = data.shape[0]
+        data = np.delete(data, range(0, slice_start), 0)
+        data = np.delete(data, range(slice_end-slice_start, init_len-slice_start), 0)
+    if show:
+        plt.figure(None, [8,6], 300)
+        plt.plot(np.arange(data.shape[1]), data.transpose())
+        # plt.xlim(slice_start, slice_end)
+        plt.xlabel('Data point')
+        plt.ylabel('Signal')
+        plt.show()
     return data
 
 if __name__=='__main__':
-    x_train, y_train = loadfile_accord_txt(r'D:\科研文件\xianhushuju', 'train.txt')
-    x_test, y_test = loadfile_accord_txt(r'D:\科研文件\xianhushuju', 'test.txt')
-    print(f'训练数据: x-{x_train.shape}, y-{y_train.shape}')
-    print(f'测试数据: x-{x_test.shape}, y-{y_test.shape}')
-    print(f'总数据量：{y_train.shape[0]+y_test.shape[0]}')
+    data_baseline, label = loadfile(r'D:\科研文件\xianhushuju\20260610.2_8m',
+                             '20260610_[1]REF[2]DAS_MPC8m_NH3_1512nm_CtrlT17.9667_EOM10V_RF999MHz5MHz_Scan100Hz0mA100mA_Sample200kHz1k_avg100_',
+                             [0])
+    data, label1 = loadfile(r'D:\科研文件\xianhushuju\20260610.2_8m',
+                                    '20260610_[1]REF[2]DAS_MPC8m_NH3_1512nm_CtrlT17.9667_EOM10V_RF999MHz5MHz_Scan100Hz0mA100mA_Sample200kHz1k_avg100_',
+                                    [5000])
+    end = 1000
+    data_baseline = slice(data_baseline[:,0], 200, end)
+    data = slice(data[:,0], 200, end)
+    plt.figure(None, [8,6], 300)
+    plt.plot(data_baseline)
+    plt.plot(data)
+    plt.show()
+
+    left = 100
+    right = 100
+    data_baseline_left = data_baseline[0:left]
+    data_baseline_right = data_baseline[data_baseline.shape[0]-right:data_baseline.shape[0]]
+    data_left = data[0:left]
+    data_right = data[data.shape[0]-right:data.shape[0]]
+    x = np.conj(data_baseline_left, data_baseline_right)
+    y = np.conj(data_left, data_right)
+
+    baseFit_coeff = np.polyfit(x,y,1)
+    baseFit = np.polyval(baseFit_coeff,data_baseline)
+
+    plt.figure(None, [8,6], 300)
+    plt.plot(data)
+    plt.plot(baseFit)
+    plt.plot(x,y)
+    plt.show()
