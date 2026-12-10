@@ -149,6 +149,7 @@ def load_hitran(q_path, st_path, gas_name, start_wavenum):
     :param q_path: Q文件位置。文件名必须是Q_气体名，如Q_NH3
     :param st_path: HITRAN文件位置，包含ST, gamma_self等。文件名必须是ST_气体名，如ST_NH3
     :param gas_name: 气体名称。如NH3
+    :param start_wavenum: 开始的波数（用于读取文件的文件名）
     :return: Q的列表（第一列为温度/K，第二列为Q），HITRAN文件列表（根据选定的规则排列）
     """
     os.chdir(q_path)
