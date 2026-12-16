@@ -105,7 +105,7 @@ def dispersion_spectrum_sim(
             os.makedirs('result_voigt_fit')
             output_file('A_nu', A, gas_name, L, P, T, X, x_unit)
     if show_figure == 1:
-        plt.figure(figsize=[8, 6])
+        plt.figure(1, [8, 6], 300)
         plt.grid()
         plt.plot(wavenum, A)
         plt.xlabel('Wavenum/(cm-1)')
@@ -140,7 +140,7 @@ def dispersion_spectrum_sim(
             os.makedirs('result_dispersion')
             output_file('n_nu', n, gas_name, L, P, T, X, x_unit)
     if show_figure == 1:
-        plt.figure(figsize=[8, 6])
+        plt.figure(2, [8, 6], 300)
         plt.plot(wavenum, n, color='orange')
         plt.grid()
         plt.xlabel('Wavenum/(cm-1)')
@@ -213,7 +213,7 @@ def dispersion_sensor_sim(
     n_3 = np.interp(wavenum_3, wavenum, n_0, np.nan, np.nan)
 
     if show_figure == 1:
-        plt.figure(figsize=[8, 6])
+        plt.figure(3, [8, 6], 300)
         plt.plot(wavenum, n_0, label='n0')
         plt.plot(wavenum, n_2, label='n2')
         plt.plot(wavenum, n_3, label='n3')
@@ -239,7 +239,7 @@ def dispersion_sensor_sim(
         phi_3[i] = 2 * math.pi * (wavenum[i] - wavenum_m) * L * (n_3[i] - 1)
 
     if show_figure == 1:
-        plt.figure(figsize=[8, 6])
+        plt.figure(4, [8, 6], 300)
         plt.plot(wavenum, phi_1, label='φ1')
         plt.plot(wavenum, phi_2, label='φ2')
         plt.plot(wavenum, phi_3, label='φ3')
@@ -283,7 +283,7 @@ def dispersion_sensor_sim(
             os.makedirs(r'result_dispersion')
             output_file('sensorPhase_', phi, gas_name, L, P, T, X, x_unit, f_modulation)
     if show_figure == 1:
-        plt.figure(figsize=[8, 6])
+        plt.figure(5, [8, 6], 300)
         plt.plot(wavenum, phi)
         plt.xlabel('Wavenum/(cm-1)')
         plt.ylabel('Phase/°')
@@ -300,7 +300,6 @@ def dispersion_sensor_sim(
 
 
 if __name__ == '__main__':
-    for i in [0, 0.5, 1, 3, 5, 8, 10, 20, 30, 40, 50, 60, 80, 100, 200, 300, 400, 500, 600, 800, 1000, 2000, 3000, 4000,
-              5000, 6000, 8000, 10000]:
-        dispersion_sensor_sim('NH3', 300, 1, i, 800, 17.026549, 999e6,
+    for i in [50000]:
+        dispersion_sensor_sim('NH3', 288, 1, i, 9, 17.026549, 999e6,
                               6611.7, 6613.3, 0.001, 'ppm', True)

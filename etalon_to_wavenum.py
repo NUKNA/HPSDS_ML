@@ -37,7 +37,7 @@ def etalon_to_wavenum(data_path: str,
         data = data + temp
     data = data / (runtime_end - runtime_start + 1)
 
-    plt.figure(None, [8, 6], 300)
+    plt.figure(None, [8, 6], 200)
     plt.plot(data, linewidth=0.5)
     plt.title('Raw data')
     plt.xlabel('Data point')
@@ -55,7 +55,7 @@ def etalon_to_wavenum(data_path: str,
     peaks = np.asarray(peaks[0])
 
     # 务必检查每个峰值是否被圈出，是否有多余，做到不重不漏！
-    plt.figure(1, [8, 6], 300)
+    plt.figure(1, [8, 6], 200)
     plt.plot(range(start_point, end_point), data, linewidth=0.5)
     for i in peaks:
         plt.scatter(start_point + i, data[i], s=1, color='red')
@@ -78,7 +78,7 @@ def etalon_to_wavenum(data_path: str,
     # 多项式拟合
     coefficient_4 = np.polyfit(peaks_timepoint, wavenum, 4)
     coefficient_10 = np.polyfit(peaks_timepoint, wavenum, 10)
-    plt.figure(None, [8, 6], 300)
+    plt.figure(None, [8, 6], 200)
     plt.plot(peaks_timepoint, wavenum, label='Origin data')
     plt.plot(peaks_timepoint, np.polyval(coefficient_4, peaks_timepoint), label='4rd order polynomial')
     plt.plot(peaks_timepoint, np.polyval(coefficient_10, peaks_timepoint), label='10rd order polynomial')
